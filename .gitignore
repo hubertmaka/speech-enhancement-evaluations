@@ -1,0 +1,33 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.pyo
+
+.venv/
+venv/
+
+*.log
+logs/
+
+enhanced/
+enhanced_audio/
+
+*.zip
+
+.ipynb_checkpoints/
+
+.idea/
+.vscode/
+.claude/
+
+# Large data — not tracked; instructions in README (`## Setup`).
+test/
+blind_testset/
+examples/
+checkpoints/
+pretrained_models/
+
+# Third-party model weights: too large for Github; fetch from upstream.
+CleanUNet/exp/**/checkpoint/*.pkl
+DVAE_SE/trained_models/
+CDiffuSE/Sample Files/

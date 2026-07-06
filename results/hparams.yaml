@@ -1,0 +1,22 @@
+audio_cfg: !!python/object:__main__.AudioPreprocessorConfig
+  hop_length: 256
+  mask_loss_threshold: -1.0
+  mask_loss_weight: 1.0
+  max_spec_shapes: !!python/tuple
+  - 80
+  - 128
+  mel_scale: slaney
+  n_fft: 1024
+  n_mels: 80
+  sample_rate: 16000
+  spec_type: amplitude
+  top_db: 80
+  window_length: 1024
+discriminator_train_freq: 2
+label_smoothing: 0.9
+lambda_fm: 5.0
+lambda_gan: 1.0
+lambda_mag: 100.0
+lambda_sc: 100.0
+lr: 0.0002
+warmup_epochs: 5
