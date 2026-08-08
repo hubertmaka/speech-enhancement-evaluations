@@ -1,5 +1,7 @@
 # Speech Enhancement Evaluation Suite
 
+**English** | [Polski](README.pl.md)
+
 This repository reproduces the numerical and audio results of the master's
 thesis *"MelReGAN: mel-spectrogram-domain speech enhancement"*. It bundles
 
@@ -12,6 +14,18 @@ thesis *"MelReGAN: mel-spectrogram-domain speech enhancement"*. It bundles
   chapter 4 of the thesis;
 - the EARS × WHAM! 16 kHz [`test/`](test/) subset (aligned clean +
   noisy WAVs) and the [`blind_testset/`](blind_testset/) recordings.
+
+## Related repository
+
+The model itself -- the MelReGAN architecture, the training code, and the
+stand-alone CLI for enhancing a single file or a whole directory -- lives in a
+separate repository:
+
+**<https://github.com/hubertmaka/speech-enhancement>**
+
+**This** repository holds the evaluation layer: the baseline model drivers,
+the metric scripts (PESQ / STOI / ESTOI / SI-SDR / DNSMOS / SQUIM / WER),
+result aggregation, and the generation of the thesis tables and figures.
 
 ## Directory layout
 
