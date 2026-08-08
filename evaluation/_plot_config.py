@@ -80,6 +80,38 @@ REFERENCE_LINESTYLES: dict[str, str] = {
 	REF_MEL_CLEAN: "--",
 }
 
+# Per-model markers -- gwarantują rozróżnialność krzywych w druku
+# czarno-białym (kolor traci znaczenie).
+MODEL_MARKERS: dict[str, str] = {
+	"MelReGAN":   "o",
+	"SGMSE+":     "s",
+	"CDiffuSE":   "D",
+	"CleanUNet":  "^",
+	"Conv-TasNet":"v",
+	"MetricGAN+": "*",
+	"HiFiGAN":    "P",
+	"RVAE":       "X",
+	REF_CLEAN:     ".",
+	REF_CLEAN_HFG: "d",
+	REF_NOISY:     "+",
+	REF_MEL_HFG:   "o",
+	REF_MEL_CLEAN: "h",
+}
+
+# Per-model linestyle (dla modeli "właściwych"). Referencje korzystają
+# z REFERENCE_LINESTYLES. Wzory dobrane tak, aby krzywe pozostały
+# odróżnialne w druku czarno-białym.
+MODEL_LINESTYLES: dict[str, "str | tuple"] = {
+	"MelReGAN":    "-",
+	"SGMSE+":      (0, (5, 2)),
+	"CDiffuSE":    (0, (1, 1)),
+	"CleanUNet":   (0, (3, 1, 1, 1)),
+	"Conv-TasNet": (0, (2, 2)),
+	"MetricGAN+":  (0, (5, 2, 1, 2)),
+	"HiFiGAN":     (0, (5, 3)),
+	"RVAE":        (0, (1, 3)),
+}
+
 # 2.5 dB SNR bins across [-2.5, 17.5] dB.
 SNR_BIN_EDGES: list[float] = list(np.arange(-2.5, 17.5 + 0.001, 2.5))
 SNR_BIN_CENTERS: list[float] = [
@@ -91,6 +123,11 @@ SNR_BIN_LABELS: list[str] = [
 	f"[{e1:g}, {e2:g})"
 	for e1, e2 in zip(SNR_BIN_EDGES[:-1], SNR_BIN_EDGES[1:])
 ]
+# Display labels for the SNR axis: bin centres as single scalar values.
+# The internal ``SNR_BIN_LABELS`` (interval notation) is kept as the categorical
+# key used by ``pd.cut`` and downstream lookups; ``SNR_TICK_LABELS`` is only
+# used to render x-axis ticks.
+SNR_TICK_LABELS: list[str] = [f"{c:g}" for c in SNR_BIN_CENTERS]
 SNR_RE = re.compile(r"_(-?\d+(?:\.\d+)?)dB", re.IGNORECASE)
 
 INTRUSIVE_METRICS: dict[str, dict] = {
@@ -122,18 +159,23 @@ PESQ_METRICS: set[str] = {"tm_pesq", "squim_pesq"}
 
 
 def _apply_mos_ylim(ax: "plt.Axes", metric: str) -> None:
-	"""Normalise the y-axis for fixed-range metrics (MOS, STOI, PESQ)."""
+	"""Normalise the y-axis for fixed-range metrics (MOS, STOI, PESQ).
+
+	Upper bounds include a small head-room above the theoretical ceiling
+	(5.0 for MOS, 1.0 for STOI/ESTOI, 4.549 for PESQ) so that the clean
+	reference line remains visible instead of sitting on the plot edge.
+	"""
 	import matplotlib.ticker as mticker
 	if metric in MOS_METRICS:
-		ax.set_ylim(1.0, 5.0)
+		ax.set_ylim(1.0, 5.15)
 		ax.yaxis.set_major_locator(mticker.MultipleLocator(1.0))
 		ax.yaxis.set_major_formatter(mticker.FormatStrFormatter("%d"))
 	elif metric in UNIT_METRICS:
-		ax.set_ylim(0.0, 1.0)
+		ax.set_ylim(0.0, 1.05)
 		ax.yaxis.set_major_locator(mticker.MultipleLocator(0.2))
 		ax.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.1f"))
 	elif metric in PESQ_METRICS:
-		ax.set_ylim(-0.5, 4.5)
+		ax.set_ylim(-0.5, 4.75)
 		ax.yaxis.set_major_locator(mticker.MultipleLocator(1.0))
 		ax.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.1f"))
 
