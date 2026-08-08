@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Render a small showcase of MelReGAN outputs for the README.
 
 Picks a deterministic subset of noisy WAVs (default: 20 from the ``test/``

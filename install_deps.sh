@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 set -euo pipefail
 
 python -m pip install -U pip wheel

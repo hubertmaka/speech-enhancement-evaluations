@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Plot every thesis figure from CSVs in ``results/``.
 
 Two sections are produced:
@@ -60,17 +63,17 @@ from _plot_config import (
     GAP_SIZES_MS, GAP_SIZES_NONZERO_MS,
     INTRUSIVE_METRICS, INTRUSIVE_PERFECT_VALUES,
     METRIC_BOUNDS, METRIC_GROUPS,
-    MODEL_COLORS, MY_MODEL,
+    MODEL_COLORS, MODEL_MARKERS, MODEL_LINESTYLES, MY_MODEL,
     NON_INTRUSIVE_METRICS,
     MOS_METRICS, PESQ_METRICS, UNIT_METRICS,
     REF_CLEAN, REF_CLEAN_HFG, REF_MEL_CLEAN, REF_MEL_HFG, REF_NOISY,
     REFERENCE_LINESTYLES,
     SECTION_A_MODELS, SECTION_B_MODELS,
-    SNR_BIN_CENTERS, SNR_BIN_EDGES, SNR_BIN_LABELS, SNR_RE,
+    SNR_BIN_CENTERS, SNR_BIN_EDGES, SNR_BIN_LABELS, SNR_TICK_LABELS, SNR_RE,
     TEST_METRIC_BASENAMES, TEST_WER_BASENAMES,
     _apply_mos_ylim, _bold_legend, _bold_xticks, _clip_yerr,
 )
-from _plot_data import DataBundle, load_all
+from _plot_data import DataBundle, load_all, _add_snr_columns
 
 
 # =============================================================================
@@ -332,13 +335,35 @@ def _agg_metric_by_snr(df: pd.DataFrame, metric: str, models: list[str],
 
 
 def _model_style(m: str) -> dict:
-    style: dict = {"color": MODEL_COLORS.get(m, "#444")}
-    if m in REFERENCE_LINESTYLES:
-        style["linestyle"] = REFERENCE_LINESTYLES[m]
-        style["linewidth"] = 1.8
+    color = MODEL_COLORS.get(m, "#444")
+    marker = MODEL_MARKERS.get(m, "o")
+    is_my = (m == MY_MODEL)
+    if m in MODEL_LINESTYLES:
+        linestyle = MODEL_LINESTYLES[m]
+        linewidth = 3.2 if is_my else 1.8
+    elif m in REFERENCE_LINESTYLES:
+        linestyle = REFERENCE_LINESTYLES[m]
+        linewidth = 1.8
     else:
-        style["linestyle"] = "-"
-        style["linewidth"] = 2.0
+        linestyle = "-"
+        linewidth = 2.0
+    style = {
+        "color": color,
+        "linestyle": linestyle,
+        "linewidth": linewidth,
+        "marker": marker,
+        "markersize": 7 if is_my else 6,
+        # Errorbar CI: grubsze i szersze whiskery dla MelReGAN, żeby były
+        # widoczne obok pogrubionego markera.
+        "capsize": 6 if is_my else 3,
+        "elinewidth": 1.8 if is_my else 1.2,
+    }
+    if is_my:
+        # Czarna obwódka markera + wyższy z-order, żeby MelReGAN
+        # wybijał się z gęstego splotu krzywych porównawczych.
+        style["markeredgecolor"] = "black"
+        style["markeredgewidth"] = 1.0
+        style["zorder"] = 10
     return style
 
 
@@ -377,18 +402,18 @@ def _grid_shape(n: int) -> tuple[int, int, tuple[float, float]]:
     * n > 4  → 3 kolumny, tyle rzędów ile trzeba.
     """
     if n <= 3:
-        return 1, n, (6.2 * n, 5.6)
+        return 1, n, (7.0 * n, 7.5)
     if n == 4:
-        return 2, 2, (14.0, 10.0)
+        return 2, 2, (16.0, 12.0)
     rows = (n + 2) // 3
-    return rows, 3, (16.5, 5.0 * rows)
+    return rows, 3, (18.0, 6.0 * rows)
 
 
 def _setup_snr_axis(ax: plt.Axes) -> None:
     ax.set_xticks(range(len(SNR_BIN_LABELS)))
-    ax.set_xticklabels(SNR_BIN_LABELS, rotation=45, ha="center",
+    ax.set_xticklabels(SNR_TICK_LABELS, rotation=0, ha="center",
                        rotation_mode="default")
-    ax.set_xlabel("SNR [dB] (bin 2.5 dB)")
+    ax.set_xlabel("SNR [dB] (środek przedziału 2.5 dB)")
     ax.tick_params(axis="both", which="major", labelbottom=True)
 
 
@@ -409,7 +434,6 @@ def fig_metrics_vs_snr_no_gaps(test_df: pd.DataFrame, models: list[str],
     for ax, metric in zip(axes, metrics):
         agg = _agg_metric_by_snr(test_df, metric, ordered, gap_ms=0)
         if agg.empty:
-            ax.set_title(ALL_METRICS[metric]["label"])
             ax.text(0.5, 0.5, "brak danych", transform=ax.transAxes,
                     ha="center", va="center", color="gray")
             _setup_snr_axis(ax)
@@ -424,10 +448,9 @@ def fig_metrics_vs_snr_no_gaps(test_df: pd.DataFrame, models: list[str],
                 continue
             ax.errorbar(mdata["snr_pos"], mdata[metric],
                         yerr=_clip_yerr(mdata[metric], mdata[f"{metric}_std"], metric),
-                        marker="o", markersize=5, label=m,
-                        capsize=3, elinewidth=1.2, alpha=0.95,
+                        label=m,
+                        alpha=0.95,
                         **_model_style(m))
-        ax.set_title(ALL_METRICS[metric]["label"])
         ax.set_ylabel(ALL_METRICS[metric]["label"])
         ax.grid(True, alpha=0.3)
         _setup_snr_axis(ax)
@@ -468,6 +491,9 @@ def fig_metrics_vs_snr_per_gap(test_df: pd.DataFrame, models: list[str],
     cmap = plt.get_cmap("viridis")
     gap_colors = {g: cmap(i / max(1, len(GAP_SIZES_MS) - 1))
                   for i, g in enumerate(GAP_SIZES_MS)}
+    # Modele "właściwe" (bez REF_NOISY). Jeżeli jest tylko jeden -- rysujemy
+    # go z kolorem per-gap (sekcja A). Sekcja B ma wiele -- kolor per-model.
+    main_models = [m for m in real_models if m != REF_NOISY]
 
     for ax, metric in zip(axes, metrics):
         for m in real_models:
@@ -488,14 +514,14 @@ def fig_metrics_vs_snr_per_gap(test_df: pd.DataFrame, models: list[str],
                                 capsize=2, elinewidth=0.9,
                                 label=f"{m} {gap}ms" if metric == metrics[0] else None)
                 else:
-                    if len(real_models) == 1:
-                        # sekcja A: kolor = gap
+                    if len(main_models) == 1:
+                        # sekcja A: kolor = gap (jeden model właściwy = MelReGAN)
                         ax.errorbar(agg["snr_pos"], agg[metric],
                                     yerr=_clip_yerr(agg[metric], agg[f"{metric}_std"], metric),
                                     color=gap_colors[gap], linewidth=2.0,
                                     marker="o", markersize=4,
                                     capsize=2.5, elinewidth=1.0, alpha=0.9,
-                                    label=f"{gap} ms" if metric == metrics[0] else None)
+                                    label=(f"{m} {gap} ms" if metric == metrics[0] else None))
                     else:
                         # sekcja B: kolor=model, styl=gap (alpha)
                         alpha = 0.35 + 0.65 * (1 - gap / max(GAP_SIZES_MS or [1]))
@@ -518,11 +544,10 @@ def fig_metrics_vs_snr_per_gap(test_df: pd.DataFrame, models: list[str],
             agg = agg[agg["snr_pos"] >= 0].sort_values("snr_pos")
             ax.errorbar(agg["snr_pos"], agg[metric],
                         yerr=_clip_yerr(agg[metric], agg[f"{metric}_std"], metric),
-                        capsize=2, elinewidth=0.9, alpha=0.9,
+                        alpha=0.9,
                         label=(m if metric == metrics[0] else None),
                         **_model_style(m))
 
-        ax.set_title(ALL_METRICS[metric]["label"])
         ax.set_ylabel(ALL_METRICS[metric]["label"])
         ax.grid(True, alpha=0.3)
         _setup_snr_axis(ax)
@@ -534,10 +559,10 @@ def fig_metrics_vs_snr_per_gap(test_df: pd.DataFrame, models: list[str],
     handles, labels = axes[0].get_legend_handles_labels()
     if handles:
         fig.legend(handles, labels, loc="lower center",
-                   ncol=min(len(labels), 6), frameon=False,
-                   bbox_to_anchor=(0.5, -0.06))
+                   ncol=min(len(labels), 4), frameon=False,
+                   bbox_to_anchor=(0.5, -0.18))
     fig.suptitle(title, y=1.00)
-    fig.tight_layout(rect=(0, 0.06, 1, 0.98))
+    fig.tight_layout(rect=(0, 0.18, 1, 0.98))
     _save(fig, out_path)
 
 
@@ -570,10 +595,9 @@ def fig_metrics_vs_gap(test_df: pd.DataFrame, models: list[str],
             agg[f"{metric}_std"] = np.nan_to_num(ci95, nan=0.0)
             ax.errorbar(agg["gap_ms"], agg[metric],
                         yerr=_clip_yerr(agg[metric], agg[f"{metric}_std"], metric),
-                        marker="o", markersize=5, label=m,
-                        capsize=3, elinewidth=1.2, alpha=0.95,
+                        label=m,
+                        alpha=0.95,
                         **_model_style(m))
-        ax.set_title(ALL_METRICS[metric]["label"])
         ax.set_xlabel("Długość przerwy [ms]")
         ax.set_ylabel(ALL_METRICS[metric]["label"])
         ax.set_xticks(GAP_SIZES_MS)
@@ -612,7 +636,6 @@ def fig_metrics_vs_gap_per_snr(test_df: pd.DataFrame, models: list[str],
     for ax, metric in zip(axes, metrics):
         sub = test_df[(test_df["model"] == main) & test_df[metric].notna()]
         if sub.empty:
-            ax.set_title(ALL_METRICS[metric]["label"])
             ax.text(0.5, 0.5, "brak danych", transform=ax.transAxes,
                     ha="center", va="center", color="gray")
             continue
@@ -633,7 +656,6 @@ def fig_metrics_vs_gap_per_snr(test_df: pd.DataFrame, models: list[str],
                         color=snr_colors[lab],
                         capsize=2.5, elinewidth=1.0, alpha=0.9,
                         label=(f"SNR {lab} dB" if metric == metrics[0] else None))
-        ax.set_title(ALL_METRICS[metric]["label"])
         ax.set_xlabel("Długość przerwy [ms]")
         ax.set_ylabel(ALL_METRICS[metric]["label"])
         ax.set_xticks(GAP_SIZES_MS)
@@ -684,8 +706,8 @@ def fig_wer(test_wer: pd.DataFrame, clean_wer: pd.DataFrame, noisy_wer: pd.DataF
         cw = cw[cw["snr_pos"] >= 0].sort_values("snr_pos")
         ax.errorbar(cw["snr_pos"], cw["wer"],
                     yerr=_clip_yerr(cw["wer"], cw["wer_std"], bounds=(0.0, 1.0)),
-                    capsize=2.5, elinewidth=1.0, alpha=0.9,
-                    marker="x", markersize=4, label=REF_CLEAN,
+                    alpha=0.9,
+                    label=REF_CLEAN,
                     **_model_style(REF_CLEAN))
     if not noisy_wer.empty:
         grp = noisy_wer.groupby("snr_bin", observed=True)["wer"]
@@ -698,8 +720,8 @@ def fig_wer(test_wer: pd.DataFrame, clean_wer: pd.DataFrame, noisy_wer: pd.DataF
         nw = nw[nw["snr_pos"] >= 0].sort_values("snr_pos")
         ax.errorbar(nw["snr_pos"], nw["wer"],
                     yerr=_clip_yerr(nw["wer"], nw["wer_std"], bounds=(0.0, 1.0)),
-                    capsize=2.5, elinewidth=1.0, alpha=0.9,
-                    marker="x", markersize=4, label=REF_NOISY,
+                    alpha=0.9,
+                    label=REF_NOISY,
                     **_model_style(REF_NOISY))
 
     sub0 = test_wer[test_wer["gap_ms"] == 0]
@@ -716,12 +738,12 @@ def fig_wer(test_wer: pd.DataFrame, clean_wer: pd.DataFrame, noisy_wer: pd.DataF
         ag = ag[ag["snr_pos"] >= 0].sort_values("snr_pos")
         ax.errorbar(ag["snr_pos"], ag["wer"],
                     yerr=_clip_yerr(ag["wer"], ag["wer_std"], bounds=(0.0, 1.0)),
-                    capsize=2.5, elinewidth=1.0, alpha=0.95,
-                    marker="o", markersize=4, label=m, **_model_style(m))
+                    alpha=0.95,
+                    label=m, **_model_style(m))
     ax.set_title("WER (przerwa = 0 ms)")
     ax.set_ylabel("WER")
     ax.set_ylim(0.0, 1.0)
-    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{int(round(v*100))}%"))
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.1f}"))
     _setup_snr_axis(ax)
     ax.grid(True, alpha=0.3)
 
@@ -757,8 +779,8 @@ def fig_wer(test_wer: pd.DataFrame, clean_wer: pd.DataFrame, noisy_wer: pd.DataF
             continue
         ax.errorbar(curve["gap_ms"], curve["wer"],
                     yerr=_clip_yerr(curve["wer"], curve["wer_std"], bounds=(0.0, 1.0)),
-                    capsize=2.5, elinewidth=1.0, alpha=0.9,
-                    marker="x", markersize=4, label=ref_name,
+                    alpha=0.9,
+                    label=ref_name,
                     **_model_style(ref_name))
 
     for m in ordered:
@@ -773,8 +795,7 @@ def fig_wer(test_wer: pd.DataFrame, clean_wer: pd.DataFrame, noisy_wer: pd.DataF
             ag["wer_std"] = np.nan_to_num(1.96 * np.where(_n > 1, _s / np.sqrt(_n), 0.0), nan=0.0)
         ax.errorbar(ag["gap_ms"], ag["wer"],
                     yerr=_clip_yerr(ag["wer"], ag["wer_std"], bounds=(0.0, 1.0)),
-                    capsize=2.5, elinewidth=1.0, alpha=0.95,
-                    marker="o", markersize=4,
+                    alpha=0.95,
                     label=m, **_model_style(m))
     # Dodatkowe krzywe (np. MelReGAN na czystym sygnale z przerwami).
     for extra_name, extra_per_gap in (extra_wer_per_gap or {}).items():
@@ -783,14 +804,14 @@ def fig_wer(test_wer: pd.DataFrame, clean_wer: pd.DataFrame, noisy_wer: pd.DataF
             continue
         ax.errorbar(curve["gap_ms"], curve["wer"],
                     yerr=_clip_yerr(curve["wer"], curve["wer_std"], bounds=(0.0, 1.0)),
-                    capsize=2.5, elinewidth=1.0, alpha=0.95,
-                    marker="D", markersize=4, label=extra_name,
+                    alpha=0.95,
+                    label=extra_name,
                     **_model_style(extra_name))
     ax.set_title("WER vs długość przerwy")
     ax.set_xlabel("Długość przerwy [ms]")
     ax.set_ylabel("WER")
     ax.set_ylim(0.0, 1.0)
-    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{int(round(v*100))}%"))
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.1f}"))
     ax.set_xticks(GAP_SIZES_MS)
     ax.grid(True, alpha=0.3)
 
@@ -852,7 +873,6 @@ def fig_blind(blind: pd.DataFrame, blind_noisy: pd.DataFrame, models: list[str],
                error_kw={"elinewidth": 1.2, "alpha": 0.85})
         ax.set_xticks(range(len(means)))
         ax.set_xticklabels(means.index, rotation=35, ha="right")
-        ax.set_title(ALL_METRICS[metric]["label"])
         ax.set_xlabel("")
         ax.set_ylabel(ALL_METRICS[metric]["label"])
         ax.tick_params(axis="y", labelsize=10)
@@ -1076,20 +1096,43 @@ def fig_ranking(test_df: pd.DataFrame, blind_df: pd.DataFrame,
     ranks = ranks.sort_values("Suma")
 
     n_cols = len(ranks.columns)
-    fig, ax = plt.subplots(figsize=(1.2 + 0.55 * n_cols, 0.6 * len(ranks) + 1.0))
-    sns.heatmap(ranks, annot=True, fmt=".0f", cmap="RdYlGn_r",
+    ranks_no_sum = ranks.drop(columns=["Suma"])
+    n_models = len(ranks_no_sum)
+    from matplotlib.colors import ListedColormap
+    fig, (ax, ax_sum) = plt.subplots(
+        1, 2, figsize=(1.2 + 0.55 * n_cols, 0.6 * len(ranks) + 1.0),
+        gridspec_kw={"width_ratios": [n_cols - 1, 1], "wspace": 0.02},
+    )
+    # Główna heatmapa: rangi 1..N per metryka. Skala kolorów przypięta
+    # do faktycznego zakresu rang -- bez tego kolumna "Suma" (55-167)
+    # dominowała skalę i wszystkie rangi wychodziły podobnie zielone.
+    sns.heatmap(ranks_no_sum, annot=True, fmt=".0f", cmap="RdYlGn_r",
+                vmin=1, vmax=n_models,
                 cbar=False, ax=ax,
                 linewidths=0.4, linecolor="white",
                 annot_kws={"fontsize": 12})
-    ax.set_xticklabels(ranks.columns, rotation=45, ha="right")
-    ax.set_yticklabels(ranks.index, rotation=0)
+    ax.set_xticklabels(ranks_no_sum.columns, rotation=45, ha="right")
+    ax.set_yticklabels(ranks_no_sum.index, rotation=0)
     ax.set_xlabel("")
     ax.set_ylabel("")
-    # Pionowe linie oddzielające bloki: test | blind | perf | suma
-    n_test = sum(1 for c in ranks.columns if not c.endswith(" (B)")
-                 and c not in {"RTF", "Parametry", "Suma"})
-    n_blind = sum(1 for c in ranks.columns if c.endswith(" (B)"))
-    n_perf = sum(1 for c in ranks.columns if c in {"RTF", "Parametry"})
+    # Kolumna "Suma" -- bez kolorów, sam znacznik liczbowy (agregat rang,
+    # nie ranga per metryka).
+    sums = ranks[["Suma"]]
+    sns.heatmap(sums, annot=True, fmt=".0f",
+                cmap=ListedColormap(["#f6f6f6"]),
+                cbar=False, ax=ax_sum,
+                linewidths=0.4, linecolor="white",
+                annot_kws={"fontsize": 12, "color": "black"})
+    ax_sum.set_xticklabels(["Suma"], rotation=45, ha="right")
+    ax_sum.set_yticklabels([])
+    ax_sum.set_xlabel("")
+    ax_sum.set_ylabel("")
+    ax_sum.tick_params(left=False)
+    # Pionowe linie oddzielające bloki: test | blind | perf (w~głównej heatmapie)
+    n_test = sum(1 for c in ranks_no_sum.columns if not c.endswith(" (B)")
+                 and c not in {"RTF", "Parametry"})
+    n_blind = sum(1 for c in ranks_no_sum.columns if c.endswith(" (B)"))
+    n_perf = sum(1 for c in ranks_no_sum.columns if c in {"RTF", "Parametry"})
     boundaries = []
     if n_test:
         boundaries.append(n_test)

@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """HiFi-GAN-specific mel processor + linear crossfade window.
 
 Reuses generic audio helpers (segmentation, time-hole injection, filepath

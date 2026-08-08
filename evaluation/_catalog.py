@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Shared model / category catalogs for aggregation and plotting."""
 from __future__ import annotations
 

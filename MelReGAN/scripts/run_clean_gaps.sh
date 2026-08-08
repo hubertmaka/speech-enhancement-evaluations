@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 # Run MelReGAN on the CLEAN signal (test/clean_aligned, staged as test/clean_src/noisy)
 # with injected gaps, then compute WER.
 #

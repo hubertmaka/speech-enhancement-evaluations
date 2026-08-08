@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 # Run MelReGAN on test/noisy for gap variants (default: 0 ms and 20 ms).
 # Enhanced audio -> enhanced_audio/melregan-<gap>ms/
 #

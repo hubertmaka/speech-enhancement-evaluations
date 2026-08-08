@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Zestawienie rozmiarów i metadanych porównywanych modeli enhancement/wokoderów.
 
 Dla każdego modelu liczy:

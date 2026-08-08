@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Load every CSV consumed by ``plot_results.py`` into a ``DataBundle``.
 
 Loading is split out so the main plotting script stays focused on figure

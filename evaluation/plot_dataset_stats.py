@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Generuje 4 wykresy statystyk zbiorów EARS + WHAM! do rozdziału 3.
 
 Wejście: pliki CSV z listą nagrań (nazwa, czas trwania):

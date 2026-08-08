@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 # Run RVAE on test/noisy for all gap variants (0/20/40/60/80/100 ms).
 # Output -> enhanced_audio/rvae-<gap>ms/
 #

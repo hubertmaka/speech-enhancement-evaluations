@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Compute reference-free audio quality metrics for a blind directory.
 
 This script computes metrics that do NOT require a clean/reference file:

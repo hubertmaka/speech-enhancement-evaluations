@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 # Run MelReGAN with equal-power overlap-add crossfade and per-gap metric run.
 #
 # Enhanced audio -> enhanced_audio/melregan-ov-<gap>ms/

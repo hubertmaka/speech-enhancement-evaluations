@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Run RVAE (DVAE_SE) speech enhancement on a test or blind set.
 
 RVAE uses unsupervised VEM (Variational EM) at inference time: model weights
