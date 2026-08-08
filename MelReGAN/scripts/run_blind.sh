@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 # Run MelReGAN on blind_testset (a flat directory of *.wav files).
 # Stages hardlinks under <ROOT>/<STAGE>/noisy because evaluate.py expects
 # the <root>/<subset>/noisy/*.wav layout.

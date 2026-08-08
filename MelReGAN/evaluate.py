@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Run MelReGAN enhancement on a subset of noisy WAVs and dump a manifest."""
 from __future__ import annotations
 

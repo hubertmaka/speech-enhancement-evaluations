@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Small helpers shared by ``calculate_metrics.py`` and ``calculate_metrics_blind.py``.
 
 The heavy metric runners (``MetricsRunner`` with its DNSMOS / SQUIM models)

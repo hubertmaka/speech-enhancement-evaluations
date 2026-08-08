@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Buduje katalog ``test/clean_aligned`` przez utworzenie symlinków/kopii
 plików z ``test/clean`` tak, aby nazwy odpowiadały plikom w ``test/noisy``.
 

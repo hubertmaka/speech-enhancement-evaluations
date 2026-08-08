@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Compute all metrics used in the thesis chapter 4 + dump raw results.
 
 Reads per-model CSVs from ``results/`` and per-model performance manifests

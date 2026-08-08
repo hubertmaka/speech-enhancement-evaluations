@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Backfill DNSMOS columns in `results/hifigan-{gap}ms.csv`.
 
 For every row: read the local `test/noisy/{relative_path}`, inject gaps

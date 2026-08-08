@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Plot every thesis figure from CSVs in ``results/``.
 
 Two sections are produced:

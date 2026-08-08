@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 from .config import AudioPreprocessorConfig, MelReGANInferenceConfig, NormalizerConfig
 from .data import (
 	AudioToDBScaler,

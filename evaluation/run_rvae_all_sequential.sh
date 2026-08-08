@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 # Sequential driver: runs RVAE for blind + all test gap variants on CPU.
 # Designed to be launched detached (nohup ... &) so it survives shell exit.
 #

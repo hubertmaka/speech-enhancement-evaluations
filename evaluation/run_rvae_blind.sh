@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 # Run RVAE on blind_testset (flat *.wav directory at 48 kHz).
 # Hardlinks blind/*.wav into a fake subset dir matching <root>/<subset>/noisy/*.wav
 # so evaluate_rvae.py (which expects that layout) works without changes.

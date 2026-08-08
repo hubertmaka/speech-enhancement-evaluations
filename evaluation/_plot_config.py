@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Shared constants + tiny helpers used by ``plot_results.py``.
 
 Kept separate because the config block is stable, self-contained and

@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Consolidate all thesis numeric results into a single flat directory.
 
 Produces ``raw_thesis_data/`` containing:

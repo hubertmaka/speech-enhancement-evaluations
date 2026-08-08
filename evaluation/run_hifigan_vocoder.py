@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Przepuść każdy plik wav z `--input_dir` przez kaskadę Mel→HiFi-GAN
 i zapisz wynik w `--output_dir`, zachowując strukturę katalogów.
 

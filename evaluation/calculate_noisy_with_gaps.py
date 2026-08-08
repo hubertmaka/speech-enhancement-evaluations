@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Compute audio metrics on the NOISY signal after injecting time holes.
 
 For every gap length in {0, 20, 40, 60, 80, 100} ms, writes

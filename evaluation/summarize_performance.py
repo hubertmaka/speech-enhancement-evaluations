@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Per-model performance summary (processing time / RTF).
 
 Reads manifests from ``results_performance/<model>/_enhancement_manifest-<gap>ms.csv``

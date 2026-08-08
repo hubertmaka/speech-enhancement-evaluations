@@ -1,3 +1,6 @@
+# Author: Hubert Mąka
+# Copyright (c) 2026 Hubert Mąka
+# SPDX-License-Identifier: MIT
 """Compute WER on `test/clean_aligned/` and `test/noisy/` after gap injection.
 
 For every gap_ms ∈ {20, 40, 60, 80, 100}:
