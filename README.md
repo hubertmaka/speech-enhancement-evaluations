@@ -13,6 +13,25 @@ thesis *"MelReGAN: mel-spectrogram-domain speech enhancement"*. It bundles
 - the EARS × WHAM! 16 kHz [`test/`](test/) subset (aligned clean +
   noisy WAVs) and the [`blind_testset/`](blind_testset/) recordings.
 
+## Key results
+
+| Model | DNSMOS ↑ | SQUIM-MOS ↑ | Parameters at inference |
+|---|---:|---:|---:|
+| Noisy input | 2.65 | 2.66 | – |
+| Conv-TasNet | 3.33 | 3.91 | 5.0 M |
+| CleanUNet | 3.43 | 3.79 | 46.1 M |
+| SGMSE+ (diffusion) | **3.84** | **4.28** | 65.6 M |
+| **MelReGAN (this work)** | 3.75 | 4.23 | 25.2 M |
+
+Mean scores on the EARS-WHAM! test set (597 enhanced files per model; the noisy row uses 290).
+DNSMOS and SQUIM-MOS estimate perceived quality without a reference recording.
+MelReGAN's parameter count is the generator (11.25 M) plus the HiFi-GAN vocoder (13.94 M).
+
+Sources: [`agg_01_baseline_test_gap0.csv`](raw_thesis_data/agg_01_baseline_test_gap0.csv) and
+[`model_sizes.csv`](figures/performance/model_sizes.csv).
+MelReGAN's PESQ, STOI, ESTOI and SI-SDR use a vocoder-resynthesised reference
+(the `_vs_hfg` columns), so do not compare them directly with the other models.
+
 ## Directory layout
 
 | Path | Purpose |
